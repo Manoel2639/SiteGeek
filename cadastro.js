@@ -1,82 +1,75 @@
-// Cadastro: valida os campos e guarda no navegador (localStorage).
-// Quando houver um servidor, troque a parte "guardar" por um envio (fetch) à API.
-// Atenção: nunca guarde senha em texto puro num site de verdade; aqui é só para demonstração.
-(function () {
-    const $ = (id) => document.getElementById(id);
-    const form = $('form');
-    const campos = ['nome', 'email', 'senha', 'senha2'];
-    const NIVEIS = ['--', 'fraca', 'média', 'boa', 'excelente'];
+// Cadastro: confere os campos e guarda o usuário no navegador (localStorage).
+// Obs.: a senha NÃO é guardada. Num site de verdade, isso seria feito por um servidor.
 
-    // ----- força da senha + regras -----
-    function forca() {
-        const s = $('senha').value;
-        const regras = {
-            tam: s.length >= 6,
-            num: /\d/.test(s),
-            mai: /[A-ZÀ-Ý]/.test(s)
-        };
-        form.querySelectorAll('[data-regra]').forEach((li) =>
-            li.classList.toggle('ok', regras[li.dataset.regra]));
+const form = document.getElementById('form');
 
-        // cada regra vale 1 ponto, e senha longa (10+) vale mais 1
-        let nivel = Object.values(regras).filter(Boolean).length + (s.length >= 10 ? 1 : 0);
-        if (!s) nivel = 0;
-        nivel = Math.min(nivel, 4);
+form.addEventListener('submit', function (evento) {
+    evento.preventDefault(); // não deixa a página recarregar
 
-        document.querySelector('.forca').dataset.nivel = nivel;
-        $('forca-texto').textContent = 'Força da senha: ' + NIVEIS[nivel];
+    const nome = document.getElementById('nome').value.trim();
+    const email = document.getElementById('email').value.trim().toLowerCase();
+    const senha = document.getElementById('senha').value;
+    const senha2 = document.getElementById('senha2').value;
+
+    limparErros();
+    document.getElementById('ok').hidden = true;
+
+    // confere cada campo
+    let tudoCerto = true;
+
+    if (nome.length < 2) {
+        mostrarErro('nome', 'Digite seu nome.');
+        tudoCerto = false;
     }
-    $('senha').addEventListener('input', forca);
-
-    // ----- validação -----
-    function erro(campo, msg) {
-        $('erro-' + campo).textContent = msg;
-        $(campo).classList.toggle('invalido', !!msg);
-        return !msg;
+    if (!email.includes('@') || !email.includes('.')) {
+        mostrarErro('email', 'Digite um e-mail válido.');
+        tudoCerto = false;
     }
-
-    function validar() {
-        const nome = $('nome').value.trim();
-        const email = $('email').value.trim();
-        const senha = $('senha').value;
-        const senha2 = $('senha2').value;
-        const emailOk = /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
-        const r = [
-            erro('nome', nome.length < 2 ? 'Digite seu nome.' : ''),
-            erro('email', emailOk ? '' : 'Digite um e-mail válido.'),
-            erro('senha', senha.length < 6 ? 'A senha precisa ter pelo menos 6 caracteres.' : ''),
-            erro('senha2', senha2 !== senha ? 'As senhas não são iguais.' : '')
-        ];
-        return r.every(Boolean);
+    if (senha.length < 6) {
+        mostrarErro('senha', 'A senha precisa ter pelo menos 6 caracteres.');
+        tudoCerto = false;
+    }
+    if (senha2 !== senha) {
+        mostrarErro('senha2', 'As senhas não são iguais.');
+        tudoCerto = false;
     }
 
-    function lerUsuarios() {
-        try { return JSON.parse(localStorage.getItem('chibi-usuarios')) || []; } catch (e) { return []; }
+    if (!tudoCerto) {
+        return;
     }
 
-    form.addEventListener('submit', (e) => {
-        e.preventDefault();
-        if (!validar()) return;
+    // pega a lista de usuários que já está guardada (ou uma lista vazia)
+    const usuarios = JSON.parse(localStorage.getItem('chibi-usuarios')) || [];
 
-        const email = $('email').value.trim().toLowerCase();
-        const usuarios = lerUsuarios();
-        if (usuarios.some((u) => u.email === email)) {
-            erro('email', 'Esse e-mail já está cadastrado.');
+    // confere se o e-mail já foi usado
+    for (let i = 0; i < usuarios.length; i++) {
+        if (usuarios[i].email === email) {
+            mostrarErro('email', 'Esse e-mail já está cadastrado.');
             return;
         }
-        usuarios.push({ nome: $('nome').value.trim(), email: email, senha: $('senha').value });
-        try { localStorage.setItem('chibi-usuarios', JSON.stringify(usuarios)); } catch (e) { /* ok */ }
+    }
 
-        const nome = $('nome').value.trim().split(' ')[0];
-        form.reset();
-        forca();
-        $('ok-texto').textContent = 'Cadastro feito! Bem-vindo à ChibiKitchen, ' + nome + '. Itadakimasu!';
-        const ok = $('ok');
-        ok.hidden = true;
-        void ok.offsetWidth; // reinicia a animação do carimbo
-        ok.hidden = false;
-    });
+    // guarda o novo usuário
+    usuarios.push({ nome: nome, email: email });
+    localStorage.setItem('chibi-usuarios', JSON.stringify(usuarios));
 
-    campos.forEach((c) => $(c).addEventListener('input', () => erro(c, '')));
-    forca();
-})();
+    // mostra a mensagem de sucesso e limpa o formulário
+    const primeiroNome = nome.split(' ')[0];
+    const ok = document.getElementById('ok');
+    ok.textContent = 'Cadastro feito! Bem-vindo à ChibiKitchen, ' + primeiroNome + '. Itadakimasu!';
+    ok.hidden = false;
+    form.reset();
+});
+
+function mostrarErro(campo, mensagem) {
+    document.getElementById('erro-' + campo).textContent = mensagem;
+    document.getElementById(campo).classList.add('invalido');
+}
+
+function limparErros() {
+    const campos = ['nome', 'email', 'senha', 'senha2'];
+    for (let i = 0; i < campos.length; i++) {
+        document.getElementById('erro-' + campos[i]).textContent = '';
+        document.getElementById(campos[i]).classList.remove('invalido');
+    }
+}

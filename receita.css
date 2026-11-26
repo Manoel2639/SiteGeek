@@ -1,13 +1,14 @@
-/* ===== PALETA: Izakaya noturno ===== */
+/* ===== CORES DO SITE ===== */
 :root {
-    --bg: #181512;          /* fundo principal */
-    --bg-2: #241F1B;        /* cards, modais e seções destacadas */
-    --borda: #362F29;       /* bordas sutis e divisores */
-    --vermelho: #E63946;    /* destaque primário (marca) */
-    --amarelo: #FFB703;     /* destaque secundário / botões e badges */
+    --bg: #181512;
+    --bg-2: #241F1B;
+    --borda: #362F29;
+    --vermelho: #E63946;
+    --amarelo: #FFB703;
     --amarelo-hover: #FFC933;
-    --texto: #F8F5F0;       /* títulos e chamadas */
-    --texto-2: #B8B0A8;     /* descrições e parágrafos */
+    --texto: #F8F5F0;
+    --texto-2: #B8B0A8;
+    --cor: #ff9f1c; /* cor do anime (o receita.js troca) */
 }
 
 /* ===== GERAL ===== */
@@ -17,16 +18,9 @@
     padding: 0;
 }
 
-:root {
-    /* cores da receita (o receita.js troca estes valores) */
-    --c1: #ff9f1c;
-    --c2: #c1121f;
-}
-
 body {
     font-family: Arial, sans-serif;
-    /* brilho suave no topo, na cor do anime (--glow é definido pelo receita.js) */
-    background: radial-gradient(ellipse at 50% 0, var(--glow, transparent), transparent 60%) fixed, var(--bg);
+    background: var(--bg);
     color: var(--texto);
     line-height: 1.6;
 }
@@ -49,10 +43,12 @@ h3,
 .topo {
     position: sticky;
     top: 0;
-    z-index: 30;
-    background: var(--bg);
-    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.8);
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 14px 5%;
+    background: var(--bg);
     border-bottom: 2px dashed var(--borda);
 }
 
@@ -66,7 +62,6 @@ h3,
 
 .logo img {
     height: 50px;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
 }
 
 .logo b {
@@ -74,7 +69,21 @@ h3,
     font-weight: normal;
 }
 
-/* ===== CONTEÚDO (coluna central) ===== */
+.btn-cadastro {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    padding: 6px 20px;
+    border-radius: 4px;
+    background: var(--amarelo);
+    color: var(--bg);
+}
+
+.btn-cadastro:hover {
+    background: var(--amarelo-hover);
+}
+
+/* ===== CONTEÚDO ===== */
 .conteudo {
     max-width: 750px;
     margin: auto;
@@ -91,20 +100,38 @@ h3,
     color: var(--amarelo);
 }
 
-/* ===== CAPA ===== */
+/* ===== FOTO DO PRATO ===== */
 .capa {
     position: relative;
     height: 260px;
-    border-radius: 8px;
+    border-radius: 4px;
     overflow: hidden;
     display: flex;
     align-items: center;
     justify-content: center;
     font-size: 80px;
     margin-bottom: 20px;
-    background: linear-gradient(160deg, var(--c1), var(--c2));
-    background-size: cover;
-    background-position: center 25%;
+    background: linear-gradient(160deg, var(--cor), #1c1612);
+}
+
+/* a foto cobre a capa inteira, por cima do emoji */
+.capa-foto {
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.capa-logo {
+    position: absolute;
+    top: 14px;
+    left: 16px;
+    width: 200px;
+    height: 64px;
+    object-fit: contain;
+    object-position: left top;
 }
 
 /* ===== TÍTULO ===== */
@@ -114,12 +141,9 @@ h1 {
     color: var(--amarelo);
 }
 
-.sub {
-    margin-top: 10px;
-    color: var(--texto-2);
-}
-
+.sub,
 .intro {
+    margin-top: 10px;
     color: var(--texto-2);
 }
 
@@ -137,7 +161,7 @@ h1 {
     color: var(--texto-2);
     text-align: center;
     padding: 12px;
-    border-radius: 12px;
+    border-radius: 4px;
     font-size: 13px;
 }
 
@@ -151,8 +175,9 @@ h1 {
 .abas {
     display: flex;
     gap: 6px;
-    margin: 20px 0 0;
+    margin-top: 20px;
     border-bottom: 2px dashed var(--borda);
+    scroll-margin-top: 90px; /* para o topo fixo não cobrir as abas */
 }
 
 .abas button {
@@ -160,9 +185,8 @@ h1 {
     font-size: 24px;
     letter-spacing: 1px;
     background: none;
-    border: 0;
+    border: none;
     border-bottom: 3px solid transparent;
-    margin-bottom: -2px;
     padding: 8px 14px;
     color: var(--texto-2);
     cursor: pointer;
@@ -174,13 +198,13 @@ h1 {
 
 .abas button.ativa {
     color: var(--amarelo);
-    border-bottom-color: var(--c1);
+    border-bottom-color: var(--cor);
 }
 
-/* ===== TÍTULOS DAS PÁGINAS ===== */
+/* ===== TÍTULOS ===== */
 h2 {
     font-size: 38px;
-    color: var(--c1);
+    color: var(--cor);
     margin: 30px 0 8px;
 }
 
@@ -199,7 +223,7 @@ h3 {
 
 .ficha div {
     border: 2px solid var(--borda);
-    border-radius: 6px;
+    border-radius: 4px;
     padding: 10px 12px;
     font-size: 13px;
     color: var(--texto-2);
@@ -219,10 +243,9 @@ h3 {
 }
 
 .chips li {
-    margin: 0;
     padding: 5px 12px;
     border: 2px solid var(--borda);
-    border-radius: 999px;
+    border-radius: 4px;
     font-size: 14px;
 }
 
@@ -231,85 +254,66 @@ h3 {
     padding: 14px 16px;
     background: var(--bg-2);
     border-left: 4px solid var(--amarelo);
-    border-radius: 0 6px 6px 0;
     color: var(--texto-2);
 }
 
 /* ===== INGREDIENTES ===== */
-.contador {
-    color: var(--texto-2);
-    font-size: 14px;
-}
-
 .ing {
     display: flex;
-    align-items: flex-start;
     gap: 10px;
     padding: 8px 0;
-    border-bottom: 1px dashed #2c241f;
+    border-bottom: 1px dashed var(--borda);
     cursor: pointer;
 }
 
 .ing input {
     margin-top: 5px;
-    accent-color: var(--c1);
-    width: 16px;
-    height: 16px;
-    flex-shrink: 0;
+    accent-color: var(--cor);
 }
 
-.ing input:checked+span {
+/* risca o ingrediente quando marca a caixinha */
+.ing input:checked + span {
     color: var(--texto-2);
     text-decoration: line-through;
 }
 
-/* ===== PREPARO (um passo por vez) ===== */
-.barra {
-    height: 8px;
-    background: #2c241f;
-    border-radius: 99px;
-    overflow: hidden;
-    margin: 6px 0 0;
+/* ===== MODO DE PREPARO ===== */
+.passos {
+    list-style: none;
 }
 
-#barra {
-    height: 100%;
-    width: 0;
-    background: linear-gradient(90deg, var(--amarelo), var(--c1));
-    transition: width 0.3s ease;
-}
-
-.passo {
-    min-height: 220px;
-    padding: 22px;
+.passos li {
+    margin-bottom: 14px;
+    padding: 18px 20px;
     background: var(--bg-2);
-    border: 3px solid var(--texto);
-    border-radius: 8px;
+    border-left: 4px solid var(--cor);
+    border-radius: 4px;
 }
 
-.passo .num {
+.passos .num {
     font-family: 'Bebas Neue', sans-serif;
-    font-size: 20px;
-    letter-spacing: 1px;
-    color: var(--c1);
-}
-
-.passo h3 {
-    font-size: 34px;
-    margin: 2px 0 10px;
-}
-
-.passo p {
     font-size: 18px;
+    letter-spacing: 1px;
+    color: var(--cor);
+}
+
+.passos h3 {
+    font-size: 28px;
+    margin: 0 0 6px;
+}
+
+.passos p {
+    font-size: 17px;
     line-height: 1.7;
 }
 
 /* ===== BOTÕES ===== */
-.nav-rodape {
+.botoes {
     display: flex;
     justify-content: space-between;
-    gap: 10px;
-    margin-top: 22px;
+    margin-top: 30px;
+    padding-top: 16px;
+    border-top: 2px dashed var(--borda);
 }
 
 .btn {
@@ -317,21 +321,25 @@ h3 {
     font-size: 22px;
     letter-spacing: 1px;
     padding: 8px 20px;
-    border-radius: 6px;
+    border-radius: 4px;
     border: 2px solid var(--amarelo);
     background: var(--amarelo);
     color: var(--bg);
     cursor: pointer;
 }
 
+.btn:hover {
+    background: var(--amarelo-hover);
+}
+
+/* botão "vazado" (só a borda) */
 .btn.sec {
     background: transparent;
     color: var(--amarelo);
 }
 
-.btn:hover:not(:disabled) {
-    border-color: var(--amarelo-hover);
-    background: var(--amarelo-hover);
+.btn.sec:hover {
+    background: var(--amarelo);
     color: var(--bg);
 }
 
@@ -340,163 +348,11 @@ h3 {
     cursor: default;
 }
 
-.btn:focus-visible,
-.abas button:focus-visible,
-.avatar:focus-visible {
-    outline: 3px solid var(--texto);
-    outline-offset: 3px;
-}
-
 .voltar {
     display: inline-block;
     margin-top: 30px;
     color: var(--amarelo);
     font-weight: bold;
-}
-
-.voltar:hover {
-    color: var(--c1);
-}
-
-/* ===== PERSONAGEM NO CANTO ===== */
-.personagem {
-    position: fixed;
-    right: max(12px, 2vw);
-    bottom: 0;
-    z-index: 20;
-    display: flex;
-    flex-direction: column;
-    align-items: flex-end;
-    pointer-events: none;
-    /* só o balão e o boneco recebem clique */
-}
-
-.fala {
-    pointer-events: none;
-    /* o balão nunca bloqueia os botões que ficam embaixo dele */
-    max-width: 240px;
-    margin: 0 10px 8px 0;
-    padding: 10px 14px;
-    background: var(--texto);
-    color: var(--bg);
-    border-radius: 14px 14px 4px 14px;
-    font-size: 14px;
-    line-height: 1.4;
-    opacity: 0;
-    transform: translateY(6px);
-    transition: opacity 0.25s ease, transform 0.25s ease;
-}
-
-.fala.on {
-    opacity: 1;
-    transform: none;
-}
-
-.avatar {
-    pointer-events: auto;
-    display: flex;
-    align-items: flex-end;
-    height: 170px;
-    background: none;
-    border: 0;
-    cursor: pointer;
-    animation: flutuar 3s ease-in-out infinite;
-}
-
-.avatar img {
-    display: block;
-    height: 100%;
-    width: auto;
-    filter: drop-shadow(0 6px 10px rgba(0, 0, 0, 0.5));
-}
-
-/* enquanto a imagem do personagem não existe, aparece um emoji num círculo */
-.avatar.sem-img {
-    width: 110px;
-    height: 110px;
-    margin: 0 4px 14px 0;
-    align-items: center;
-    justify-content: center;
-    font-size: 54px;
-    border-radius: 50%;
-    border: 3px solid var(--texto);
-    background: linear-gradient(160deg, var(--c1), var(--c2));
-}
-
-.avatar.pula {
-    animation: pular 0.5s ease;
-}
-
-@keyframes flutuar {
-    50% {
-        transform: translateY(-6px);
-    }
-}
-
-@keyframes pular {
-    30% {
-        transform: translateY(-26px) rotate(-4deg);
-    }
-
-    60% {
-        transform: translateY(0) scale(1.06, 0.94);
-    }
-}
-
-/* ===== PASSAR PÁGINAS ===== */
-.paginacao {
-    position: sticky;
-    bottom: 0;
-    z-index: 10;
-    display: flex;
-    align-items: center;
-    gap: 12px;
-    margin-top: 22px;
-    padding: 12px 0;
-    background: var(--bg);
-    border-top: 2px dashed var(--borda);
-}
-
-.pos {
-    flex: 1;
-    min-width: 0;
-    text-align: center;
-    font-size: 13px;
-    color: var(--texto-2);
-}
-
-.paginacao .btn {
-    white-space: nowrap;
-}
-
-/* a página que entra desliza do lado para onde você está indo */
-.pagina.entra-direita {
-    animation: entraDir 0.3s ease;
-}
-
-.pagina.entra-esquerda {
-    animation: entraEsq 0.3s ease;
-}
-
-@keyframes entraDir {
-    from {
-        opacity: 0;
-        transform: translateX(28px);
-    }
-}
-
-@keyframes entraEsq {
-    from {
-        opacity: 0;
-        transform: translateX(-28px);
-    }
-}
-
-/* telas estreitas: o personagem sobe para não cobrir a barra */
-@media (max-width: 1100px) {
-    .personagem {
-        bottom: 76px;
-    }
 }
 
 /* ===== RODAPÉ ===== */
@@ -509,30 +365,7 @@ footer {
     color: var(--texto-2);
 }
 
-/* espaço para o personagem não cobrir o fim da página */
-body {
-    padding-bottom: 150px;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .avatar,
-    .avatar.pula {
-        animation: none;
-    }
-
-    .fala,
-    #barra {
-        transition: none;
-    }
-
-    .pagina.entra-direita,
-    .pagina.entra-esquerda {
-        animation: none;
-    }
-}
-
-/* celular */
+/* ===== CELULAR ===== */
 @media (max-width: 600px) {
     h1 {
         font-size: 44px;
@@ -544,71 +377,6 @@ body {
 
     .abas button {
         font-size: 20px;
-        padding: 8px 8px;
+        padding: 8px;
     }
-
-    .paginacao .btn {
-        font-size: 18px;
-        padding: 8px 12px;
-    }
-
-    .avatar {
-        height: 120px;
-    }
-
-    .avatar.sem-img {
-        width: 80px;
-        height: 80px;
-        font-size: 40px;
-    }
-
-    .fala {
-        max-width: 190px;
-    }
-}
-
-/* altura mínima: garante espaço para a rolagem levar o conteúdo até o topo */
-.pagina {
-    min-height: 55vh;
-}
-
-/* logo do anime no canto da capa */
-.capa-logo {
-    position: absolute;
-    top: 14px;
-    left: 16px;
-    /* mesma caixa para todas as logos: se ajustam sem distorcer */
-    width: min(220px, 45%);
-    height: 64px;
-    object-fit: contain;
-    object-position: left top;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.7));
-}
-
-/* ===== TOPO: logo à esquerda, cadastro à direita ===== */
-.topo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.btn-cadastro {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 22px;
-    letter-spacing: 1px;
-    padding: 6px 20px;
-    border: 2px solid var(--amarelo);
-    border-radius: 6px;
-    background: var(--amarelo);
-    color: var(--bg);
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-
-.btn-cadastro:hover,
-.btn-cadastro:focus-visible {
-    background: var(--amarelo-hover);
-    border-color: var(--amarelo-hover);
-    color: var(--bg);
-    outline: none;
 }

@@ -1,205 +1,124 @@
-(function () {
-    const $ = (sel) => document.querySelector(sel);
-    const criar = (tag, classe, texto) => {
-        const el = document.createElement(tag);
-        if (classe) el.className = classe;
-        if (texto) el.textContent = texto;
-        return el;
-    };
+// ===== 1. DESCOBRIR QUAL RECEITA ABRIR =====
+// O endereço é tipo "receita.html?id=naruto", então pegamos o "naruto"
+const params = new URLSearchParams(window.location.search);
+const id = params.get('id');
 
-    // ----- qual receita? (receita.html?id=naruto) -----
-    const id = new URLSearchParams(location.search).get('id');
-    const r = (window.RECEITAS || []).find((x) => x.id === id);
+// procura no dados.js a receita com esse id
+let receita = null;
+for (let i = 0; i < RECEITAS.length; i++) {
+    if (RECEITAS[i].id === id) {
+        receita = RECEITAS[i];
+    }
+}
 
-    if (!r) {
-        $('#app').innerHTML =
-            '<h1>Receita não encontrada</h1>' +
-            '<p class="sub">Essa receita não existe. Volte e escolha outra.</p>' +
-            '<a class="voltar" href="index.html">← Voltar para o início</a>';
-        $('#personagem').remove();
+let paginaAtual = 0;
+
+if (receita === null) {
+    document.getElementById('app').innerHTML =
+        '<h1>Receita não encontrada</h1>' +
+        '<p class="sub">Essa receita não existe. Volte e escolha outra.</p>' +
+        '<a class="voltar" href="index.html">← Voltar para o início</a>';
+} else {
+    preencherReceita();
+    mostrarPagina(0);
+}
+
+
+// ===== 2. COLOCAR OS DADOS DA RECEITA NA PÁGINA =====
+function preencherReceita() {
+    document.title = receita.titulo + ' - ChibiKitchen';
+
+    // cor do anime (usada no CSS como var(--cor))
+    document.documentElement.style.setProperty('--cor', receita.cor);
+
+    // textos
+    document.getElementById('anime').textContent = receita.anime;
+    document.getElementById('titulo').textContent = receita.titulo;
+    document.getElementById('sub').textContent = receita.sub;
+    document.getElementById('intro').textContent = receita.intro;
+    document.getElementById('dica').textContent = 'Dica: ' + receita.dica;
+
+    // foto do prato, emoji e logo do anime
+    document.getElementById('emoji').textContent = receita.emoji;
+    document.getElementById('foto').src = receita.prato;
+    document.getElementById('foto').alt = receita.titulo;
+    document.getElementById('logo-anime').src = receita.logo;
+    document.getElementById('logo-anime').alt = 'Logo de ' + receita.anime;
+
+    // caixinhas de informação
+    document.getElementById('info').innerHTML = `
+        <div><strong>${receita.tempo}</strong>Tempo total</div>
+        <div><strong>${receita.porcoes}</strong>${receita.unidade}</div>
+        <div><strong>${receita.dificuldade}</strong>Dificuldade</div>
+    `;
+
+    document.getElementById('ficha').innerHTML = `
+        <div><strong>${receita.anime}</strong>Anime</div>
+        <div><strong>${receita.episodio}</strong>Onde aparece</div>
+        <div><strong>${receita.categoria}</strong>Categoria</div>
+    `;
+
+    // utensílios
+    let htmlUtensilios = '';
+    for (let i = 0; i < receita.utensilios.length; i++) {
+        htmlUtensilios += '<li>' + receita.utensilios[i] + '</li>';
+    }
+    document.getElementById('utensilios').innerHTML = htmlUtensilios;
+
+    // ingredientes (cada um com uma caixinha para marcar)
+    let htmlIngredientes = '';
+    for (let i = 0; i < receita.ingredientes.length; i++) {
+        const grupo = receita.ingredientes[i];
+        if (grupo.grupo) {
+            htmlIngredientes += '<h3>' + grupo.grupo + '</h3>';
+        }
+        for (let j = 0; j < grupo.itens.length; j++) {
+            htmlIngredientes += `
+                <label class="ing">
+                    <input type="checkbox">
+                    <span>${grupo.itens[j]}</span>
+                </label>
+            `;
+        }
+    }
+    document.getElementById('ingredientes').innerHTML = htmlIngredientes;
+
+    // passo a passo
+    let htmlPassos = '';
+    for (let i = 0; i < receita.passos.length; i++) {
+        const passo = receita.passos[i];
+        htmlPassos += `
+            <li>
+                <span class="num">Passo ${i + 1}</span>
+                <h3>${passo.titulo}</h3>
+                <p>${passo.texto}</p>
+            </li>
+        `;
+    }
+    document.getElementById('passos').innerHTML = htmlPassos;
+}
+
+
+// ===== 3. TROCAR DE PÁGINA (0 = visão geral, 1 = ingredientes, 2 = preparo) =====
+function mostrarPagina(numero) {
+    if (numero < 0 || numero > 2) {
         return;
     }
+    paginaAtual = numero;
 
-    // ----- cabeçalho da receita -----
-    document.title = r.titulo + ' - ChibiKitchen';
-    document.documentElement.style.setProperty('--c1', r.cor[0]);
-    document.documentElement.style.setProperty('--c2', r.cor[1]);
-
-    $('#cam-anime').textContent = r.anime;
-    $('#titulo').textContent = r.titulo;
-    $('#sub').textContent = r.sub;
-    $('#intro').textContent = r.intro;
-    $('#dica').textContent = 'Dica: ' + r.dica;
-    // tema da página: cor do anime
-    document.documentElement.style.setProperty('--glow', r.cor[0] + '40');
-
-    // capa: usa a sua imagem (r.capa). Enquanto ela não existir, mostra o emoji sobre o degradê.
-    const capa = $('#capa');
-    $('#capa-emoji').textContent = r.emoji;
-    const testeCapa = new Image();
-    testeCapa.onload = () => {
-        capa.style.backgroundImage = 'url("' + r.capa + '")';
-        $('#capa-emoji').textContent = '';
-    };
-    testeCapa.src = r.capa;
-
-    // logo do anime no canto da capa (some sozinha se o arquivo não existir)
-    const logo = $('#capa-logo');
-    logo.onload = () => { logo.hidden = false; };
-    logo.src = r.logo;
-    logo.alt = 'Logo de ' + r.anime;
-
-    function caixinhas(alvo, lista) {
-        lista.forEach(([valor, rotulo]) => {
-            const d = criar('div');
-            d.append(criar('strong', '', valor), rotulo);
-            $(alvo).append(d);
-        });
-    }
-    caixinhas('#info', [[r.tempo, 'Tempo total'], [r.porcoes, r.unidade], [r.dificuldade, 'Dificuldade']]);
-    caixinhas('#ficha', [[r.anime, 'Anime'], [r.episodio, 'Onde aparece'], [r.categoria, 'Categoria']]);
-    r.utensilios.forEach((u) => $('#utensilios').append(criar('li', '', u)));
-
-    // ----- personagem -----
-    const avatar = $('#avatar');
-    const img = $('#pers-img');
-    avatar.setAttribute('aria-label', 'Cutucar ' + r.personagem);
-    img.onerror = () => {
-        img.hidden = true;
-        avatar.classList.add('sem-img');
-        $('#pers-emoji').textContent = r.emoji;
-    };
-    img.src = 'imgs/personagens/' + r.id + '.png';
-
-    let timer;
-    function falar(msg) {
-        if (!msg) return;
-        const fala = $('#fala');
-        fala.textContent = msg;
-        fala.classList.add('on');
-        clearTimeout(timer);
-        timer = setTimeout(() => fala.classList.remove('on'), 6000);
+    // mostra só a página escolhida e marca a aba dela
+    for (let i = 0; i < 3; i++) {
+        document.getElementById('pagina-' + i).hidden = (i !== numero);
+        document.getElementById('aba-' + i).classList.toggle('ativa', i === numero);
     }
 
-    let ultima = -1;
-    avatar.addEventListener('click', () => {
-        avatar.classList.remove('pula');
-        void avatar.offsetWidth; // reinicia a animação
-        avatar.classList.add('pula');
-        const frases = r.falas.cutucar;
-        let i;
-        do { i = Math.floor(Math.random() * frases.length); } while (frases.length > 1 && i === ultima);
-        ultima = i;
-        falar(frases[i]);
-    });
+    // desliga o "Anterior" na primeira página e o "Próxima" na última
+    document.getElementById('anterior').disabled = (numero === 0);
+    document.getElementById('proxima').disabled = (numero === 2);
 
-    // ----- ingredientes (checklist) -----
-    const totalIng = r.ingredientes.reduce((n, g) => n + g.itens.length, 0);
-    let marcados = 0;
-    const atualizarContador = () => {
-        $('#contador').textContent = marcados + ' de ' + totalIng + ' separados';
-    };
-    r.ingredientes.forEach((grupo) => {
-        if (grupo.grupo) $('#ingredientes').append(criar('h3', '', grupo.grupo));
-        grupo.itens.forEach((item) => {
-            const label = criar('label', 'ing');
-            const caixa = document.createElement('input');
-            caixa.type = 'checkbox';
-            caixa.addEventListener('change', () => {
-                marcados += caixa.checked ? 1 : -1;
-                atualizarContador();
-                if (marcados === totalIng) falar(r.falas.separado);
-            });
-            label.append(caixa, criar('span', '', item));
-            $('#ingredientes').append(label);
-        });
-    });
-    atualizarContador();
-
-    // ----- passar páginas -----
-    // Sequência única: 0 = visão geral, 1 = ingredientes, 2... = cada passo, última = prato pronto
-    const n = r.passos.length;
-    const total = n + 3;
-    let pos = 0;
-    const secoes = { visao: $('#pg-visao'), ingredientes: $('#pg-ingredientes'), preparo: $('#pg-preparo') };
-    const abaDe = (i) => (i === 0 ? 'visao' : i === 1 ? 'ingredientes' : 'preparo');
-
-    function mostrar(novo, animar) {
-        const direcao = novo >= pos ? 'entra-direita' : 'entra-esquerda';
-        pos = Math.max(0, Math.min(total - 1, novo));
-        const nome = abaDe(pos);
-        const p = pos - 2; // passo atual (só vale no preparo)
-        const fim = p >= n;
-
-        Object.keys(secoes).forEach((k) => {
-            secoes[k].hidden = k !== nome;
-            $('#aba-' + k).classList.toggle('ativa', k === nome);
-            $('#aba-' + k).setAttribute('aria-selected', String(k === nome));
-        });
-
-        let rotulo;
-        let msg;
-        if (nome === 'preparo') {
-            rotulo = fim ? 'Pronto!' : 'Passo ' + (p + 1) + ' de ' + n;
-            $('#passo-num').textContent = fim ? 'Concluído' : rotulo;
-            $('#passo-titulo').textContent = fim ? 'Prato pronto!' : (r.passos[p].titulo || 'Passo ' + (p + 1));
-            $('#passo-texto').textContent = fim ? 'Você terminou a receita. Bom apetite!' : r.passos[p].texto;
-            msg = fim ? r.falas.fim : r.falas.passos[p % r.falas.passos.length];
-        } else {
-            rotulo = nome === 'visao' ? 'Visão geral' : 'Ingredientes';
-            msg = r.falas[nome];
-        }
-
-        $('#pos-texto').textContent = rotulo + ' (' + (pos + 1) + '/' + total + ')';
-        $('#barra').style.width = ((pos + 1) / total) * 100 + '%';
-        $('#ant').disabled = pos === 0;
-        $('#prox').textContent =
-            pos === 0 ? 'Ingredientes →' :
-                pos === 1 ? 'Começar →' :
-                    pos === total - 2 ? 'Terminei! ✓' :
-                        pos === total - 1 ? 'Recomeçar ↺' : 'Próxima →';
-
-        if (animar) {
-            const s = secoes[nome];
-            s.classList.remove('entra-direita', 'entra-esquerda');
-            void s.offsetWidth; // reinicia a animação
-            s.classList.add(direcao);
-            // leva as abas para o topo da tela, para o conteúdo da nova página ficar à vista
-            // (desconta a altura do menu fixo no topo)
-            const alvo = $('.topo').offsetHeight + 10;
-            const topo = $('.abas').getBoundingClientRect().top;
-            if (Math.abs(topo - alvo) > 4) window.scrollTo({ top: window.scrollY + topo - alvo, behavior: 'smooth' });
-        }
-        try { history.replaceState(null, '', '#' + (pos + 1)); } catch (e) { /* ok */ }
-        falar(msg);
+    // se a pessoa estiver lá embaixo, sobe a tela até as abas
+    const abas = document.querySelector('.abas');
+    if (abas.getBoundingClientRect().top < 0) {
+        abas.scrollIntoView({ behavior: 'smooth' });
     }
-
-    $('#prox').addEventListener('click', () => mostrar(pos === total - 1 ? 0 : pos + 1, true));
-    $('#ant').addEventListener('click', () => mostrar(pos - 1, true));
-
-    // abas = atalhos (preparo vai para o primeiro passo)
-    const atalhos = { visao: 0, ingredientes: 1, preparo: 2 };
-    document.querySelectorAll('[data-ir]').forEach((b) =>
-        b.addEventListener('click', () => mostrar(atalhos[b.dataset.ir], true)));
-
-    // setas do teclado
-    document.addEventListener('keydown', (e) => {
-        if (e.key === 'ArrowRight' && pos < total - 1) mostrar(pos + 1, true);
-        if (e.key === 'ArrowLeft' && pos > 0) mostrar(pos - 1, true);
-    });
-
-    // deslizar o dedo no celular
-    let x0 = null;
-    $('#app').addEventListener('touchstart', (e) => { x0 = e.changedTouches[0].clientX; }, { passive: true });
-    $('#app').addEventListener('touchend', (e) => {
-        if (x0 === null) return;
-        const dx = e.changedTouches[0].clientX - x0;
-        x0 = null;
-        if (dx < -70 && pos < total - 1) mostrar(pos + 1, true);
-        if (dx > 70 && pos > 0) mostrar(pos - 1, true);
-    });
-
-    // abre na página guardada no endereço (#3 = página 3), senão na primeira
-    const guardada = parseInt(location.hash.slice(1), 10) - 1;
-    mostrar(isNaN(guardada) ? 0 : guardada, false);
-})();
+}

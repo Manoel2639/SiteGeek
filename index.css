@@ -1,13 +1,13 @@
-/* ===== PALETA: Izakaya noturno ===== */
+/* ===== CORES DO SITE ===== */
 :root {
-    --bg: #181512;          /* fundo principal */
-    --bg-2: #241F1B;        /* cards, modais e seções destacadas */
-    --borda: #362F29;       /* bordas sutis e divisores */
-    --vermelho: #E63946;    /* destaque primário (marca) */
-    --amarelo: #FFB703;     /* destaque secundário / botões e badges */
+    --bg: #181512;
+    --bg-2: #241F1B;
+    --borda: #362F29;
+    --vermelho: #E63946;
+    --amarelo: #FFB703;
     --amarelo-hover: #FFC933;
-    --texto: #F8F5F0;       /* títulos e chamadas */
-    --texto-2: #B8B0A8;     /* descrições e parágrafos */
+    --texto: #F8F5F0;
+    --texto-2: #B8B0A8;
 }
 
 /* ===== GERAL ===== */
@@ -40,11 +40,17 @@ h3,
 
 /* ===== TOPO ===== */
 .topo {
+    position: sticky;
+    top: 0;
+    z-index: 10;
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
     padding: 14px 5%;
+    background: var(--bg);
     border-bottom: 2px dashed var(--borda);
 }
 
-/* logo + nome lado a lado */
 .logo {
     display: flex;
     align-items: center;
@@ -55,7 +61,6 @@ h3,
 
 .logo img {
     height: 50px;
-    filter: drop-shadow(0 3px 6px rgba(0, 0, 0, 0.6));
 }
 
 .logo b {
@@ -63,11 +68,28 @@ h3,
     font-weight: normal;
 }
 
+.btn-cadastro {
+    font-family: 'Bebas Neue', sans-serif;
+    font-size: 22px;
+    letter-spacing: 1px;
+    padding: 6px 20px;
+    border-radius: 4px;
+    background: var(--amarelo);
+    color: var(--bg);
+}
+
+.btn-cadastro:hover {
+    background: var(--amarelo-hover);
+}
+
 /* ===== APRESENTAÇÃO ===== */
 .hero {
     max-width: 1100px;
     margin: auto;
     padding: 60px 5% 20px;
+    display: flex;
+    align-items: center;
+    gap: 24px;
 }
 
 .hero h1 {
@@ -85,7 +107,11 @@ h3,
     max-width: 500px;
 }
 
-/* ===== CONTEÚDO ===== */
+.hero-logo {
+    width: 200px;
+}
+
+/* ===== RECEITAS ===== */
 .conteudo {
     max-width: 1100px;
     margin: auto;
@@ -94,42 +120,46 @@ h3,
 
 .conteudo h2 {
     font-size: 40px;
-    margin-bottom: 20px;
+    margin-bottom: 10px;
 }
 
-/* ===== CARDS (PÔSTERES) ===== */
 .grade {
     display: grid;
     grid-template-columns: repeat(auto-fill, minmax(200px, 1fr));
     gap: 20px;
 }
 
-.poster {
+/* cada item tem um espaço em cima para a logo do anime */
+.item {
     position: relative;
-    /* permite colocar imagem e texto por cima */
-    display: block;
-    aspect-ratio: 2 / 3;
-    /* proporção fixa de pôster */
-    border: 1px solid var(--borda);
-    border-radius: 12px;
-    overflow: hidden;
-    /* corta a imagem nos cantos */
-    background: var(--bg-2);
-    /* cor que aparece se a imagem não carregar */
-    color: white;
+    padding-top: 72px;
 }
 
-/* a imagem enche o card sem esticar */
+.poster {
+    position: relative;
+    z-index: 1;
+    display: block;
+    aspect-ratio: 2 / 3;
+    border: 1px solid var(--borda);
+    border-radius: 4px;
+    overflow: hidden;
+    background: var(--bg-2);
+    color: white;
+    transition: transform 0.3s, border-color 0.3s;
+}
+
+.poster:hover {
+    transform: translateY(-6px);
+    border-color: var(--cor);
+}
+
 .poster img {
-    position: absolute;
-    top: 0;
-    left: 0;
     width: 100%;
     height: 100%;
     object-fit: cover;
 }
 
-/* texto por cima da imagem, com fundo escuro para dar para ler */
+/* texto em cima da imagem, com um fundo escuro para dar para ler */
 .poster .texto {
     position: absolute;
     bottom: 0;
@@ -144,9 +174,41 @@ h3,
     line-height: 1.1;
 }
 
-.poster small {
-    display: block;
-    margin-top: 6px;
+/* logo do anime: fica escondida atrás do pôster e sobe quando passa o mouse */
+.logo-anime {
+    position: absolute;
+    top: 0;
+    left: 8%;
+    width: 84%;
+    height: 66px;
+    object-fit: contain;
+    object-position: center bottom;
+    opacity: 0;
+    transform: translateY(80px);
+    transition: 0.4s;
+}
+
+.poster:hover + .logo-anime {
+    opacity: 1;
+    transform: translateY(0);
+}
+
+/* imagem de fundo do anime */
+.fundo-anime {
+    position: fixed;
+    top: 0;
+    left: 0;
+    width: 100%;
+    height: 100%;
+    z-index: -1;
+    background-size: cover;
+    background-position: center top;
+    opacity: 0;
+    transition: opacity 0.5s;
+}
+
+.fundo-anime.ativo {
+    opacity: 0.3;
 }
 
 /* ===== RODAPÉ ===== */
@@ -159,192 +221,19 @@ footer {
     color: var(--texto-2);
 }
 
-/* celular */
+/* ===== CELULAR ===== */
 @media (max-width: 600px) {
     .hero h1 {
         font-size: 48px;
     }
-}
 
-/* ===== FUNDO DO ANIME (ao passar o mouse no pôster) ===== */
-.fundo-anime {
-    position: fixed;
-    inset: 0;
-    z-index: -1;
-    background-size: cover;
-    background-position: center top;
-    /* ^ posição da imagem: "center top" mostra o topo dela (desce a imagem).
-       Para ajustar uma imagem específica, use data-posicao="center 20%" no pôster. */
-    background-repeat: no-repeat;
-    opacity: 0;
-    transition: opacity 0.5s ease;
-    pointer-events: none;
-}
-
-.fundo-anime.ativo {
-    opacity: 0.4;
-}
-
-/* escurece embaixo e nas bordas para o texto continuar legível */
-.fundo-anime::after {
-    content: "";
-    position: absolute;
-    inset: 0;
-    background:
-        radial-gradient(circle at 50% 30%, var(--cor, transparent) -80%, transparent 70%),
-        linear-gradient(to bottom, rgba(24, 21, 18, 0.45), var(--bg) 92%);
-}
-
-/* pôster: transição suave e borda na cor do anime */
-.poster {
-    transition: all 0.3s ease;
-}
-
-.poster:hover,
-.poster:focus-visible {
-    transform: translateY(-6px);
-    border-color: var(--cor, var(--texto));
-    box-shadow: 0 0 0 1px var(--cor, transparent), 0 10px 28px -6px var(--cor, transparent);
-    outline: none;
-}
-
-@media (prefers-reduced-motion: reduce) {
-
-    .fundo-anime,
-    .poster {
-        transition: none;
+    .hero-logo {
+        width: 100px;
     }
-}
 
-/* barra do topo: cor sólida, o fundo do anime não aparece aqui */
-.topo {
-    position: sticky;
-    top: 0;
-    z-index: 30;
-    background: var(--bg);
-    box-shadow: 0 6px 16px -10px rgba(0, 0, 0, 0.8);
-}
-
-
-/* ===== LOGO AO LADO DA DESCRIÇÃO ===== */
-.hero {
-    display: flex;
-    align-items: center;
-    justify-content: flex-start;
-    /* logo colada no texto; aumente/diminua o gap para afastar/aproximar */
-    gap: 24px;
-}
-
-.hero-logo {
-    width: clamp(90px, 20vw, 230px);
-    height: auto;
-    flex-shrink: 0;
-    filter: drop-shadow(0 8px 18px rgba(0, 0, 0, 0.5));
-}
-
-@media (max-width: 600px) {
-    .hero {
-        gap: 16px;
-    }
-}
-
-
-/* ===== LOGO DO ANIME: sobe por trás do pôster e fica em cima dele ===== */
-.grade {
-    row-gap: 0;
-}
-
-/* .item = pôster + espaço reservado em cima para a logo (o pôster corta o que passa da borda, por isso a logo fica fora dele) */
-.item {
-    position: relative;
-    padding-top: 72px;
-}
-
-.item .poster {
-    position: relative;
-    z-index: 1;
-    /* pôster na frente da logo */
-}
-
-/* mesma caixa para todas as logos: elas se ajustam a ela sem distorcer, então ficam num tamanho parecido */
-.logo-anime {
-    position: absolute;
-    top: 0;
-    left: 8%;
-    width: 84%;
-    height: 66px;
-    z-index: 0;
-    object-fit: contain;
-    object-position: center bottom;
-    /* apoiada na borda de cima do pôster */
-    opacity: 0;
-    transform: translateY(100px);
-    /* escondida atrás do pôster */
-    transition: transform 0.45s cubic-bezier(0.2, 1.3, 0.4, 1), opacity 0.25s ease;
-    filter: drop-shadow(0 4px 8px rgba(0, 0, 0, 0.7));
-    pointer-events: none;
-}
-
-.poster:hover+.logo-anime,
-.poster:focus-visible+.logo-anime {
-    opacity: 1;
-    transform: translateY(0);
-}
-
-/* nome do anime em texto (quando o arquivo da logo não existe) */
-.logo-texto {
-    display: flex;
-    align-items: flex-end;
-    justify-content: center;
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 34px;
-    line-height: 1;
-    letter-spacing: 1px;
-    text-align: center;
-    color: #fff;
-    text-shadow: 0 3px 8px rgba(0, 0, 0, 0.9);
-    filter: none;
-}
-
-/* celular/tablet (sem mouse): a logo fica sempre visível em cima do pôster */
-@media (hover: none) {
+    /* no celular não tem mouse, então a logo fica sempre aparecendo */
     .logo-anime {
         opacity: 1;
         transform: none;
     }
-}
-
-@media (prefers-reduced-motion: reduce) {
-    .logo-anime {
-        transition: opacity 0.2s ease;
-        transform: none;
-    }
-}
-
-/* ===== TOPO: logo à esquerda, cadastro à direita ===== */
-.topo {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    gap: 16px;
-}
-
-.btn-cadastro {
-    font-family: 'Bebas Neue', sans-serif;
-    font-size: 22px;
-    letter-spacing: 1px;
-    padding: 6px 20px;
-    border: 2px solid var(--amarelo);
-    border-radius: 6px;
-    background: var(--amarelo);
-    color: var(--bg);
-    transition: background 0.2s ease, border-color 0.2s ease, transform 0.2s ease;
-}
-
-.btn-cadastro:hover,
-.btn-cadastro:focus-visible {
-    background: var(--amarelo-hover);
-    border-color: var(--amarelo-hover);
-    color: var(--bg);
-    outline: none;
 }

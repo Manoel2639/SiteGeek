@@ -16,18 +16,19 @@
             <img src="imgs/logo.png" alt="Logo ChibiKitchen">
             <span>Chibi<b>Kitchen</b></span>
         </a>
-        <nav class="menu-topo">
-            <a class="btn-cadastro" href="cadastro.html">Cadastre-se</a>
-        </nav>
+        <a class="btn-cadastro" href="cadastro.html">Cadastre-se</a>
     </header>
 
-    <!-- Esta página serve para TODAS as receitas: o conteúdo vem do arquivo dados.js (?id=naruto, ?id=sanji...) -->
+    <!-- Esta página serve para TODAS as receitas.
+         O conteúdo vem do dados.js, de acordo com o endereço (receita.html?id=naruto) -->
     <main class="conteudo" id="app">
-        <p class="caminho"><a href="index.html">Início</a> / <span id="cam-anime"></span></p>
+        <p class="caminho"><a href="index.html">Início</a> / <span id="anime"></span></p>
 
-        <div class="capa" id="capa">
-            <img class="capa-logo" id="capa-logo" alt="" hidden>
-            <span id="capa-emoji"></span>
+        <!-- foto do prato (se a foto não existir, aparece o emoji) -->
+        <div class="capa">
+            <span id="emoji"></span>
+            <img class="capa-foto" id="foto" alt="" onerror="this.style.display='none'">
+            <img class="capa-logo" id="logo-anime" alt="" onerror="this.style.display='none'">
         </div>
 
         <h1 id="titulo"></h1>
@@ -35,15 +36,15 @@
 
         <div class="info" id="info"></div>
 
-        <!-- ABAS: cada uma é uma "página" da receita -->
-        <nav class="abas" role="tablist" aria-label="Partes da receita">
-            <button id="aba-visao" data-ir="visao" role="tab">Visão geral</button>
-            <button id="aba-ingredientes" data-ir="ingredientes" role="tab">Ingredientes</button>
-            <button id="aba-preparo" data-ir="preparo" role="tab">Preparo</button>
+        <!-- ABAS -->
+        <nav class="abas">
+            <button id="aba-0" onclick="mostrarPagina(0)">Visão geral</button>
+            <button id="aba-1" onclick="mostrarPagina(1)">Ingredientes</button>
+            <button id="aba-2" onclick="mostrarPagina(2)">Preparo</button>
         </nav>
 
         <!-- PÁGINA 1: visão geral -->
-        <section class="pagina" id="pg-visao">
+        <section id="pagina-0">
             <h2>Cena do anime</h2>
             <p class="intro" id="intro"></p>
 
@@ -56,53 +57,32 @@
             <p class="dica" id="dica"></p>
         </section>
 
-        <!-- PÁGINA 2: ingredientes (com checklist) -->
-        <section class="pagina" id="pg-ingredientes" hidden>
+        <!-- PÁGINA 2: ingredientes -->
+        <section id="pagina-1" hidden>
             <h2>Ingredientes</h2>
-            <p class="contador" id="contador"></p>
+            <p class="intro">Marque o que você já separou.</p>
             <div id="ingredientes"></div>
         </section>
 
-        <!-- PÁGINA 3: passo a passo, um passo por vez -->
-        <section class="pagina" id="pg-preparo" hidden>
+        <!-- PÁGINA 3: modo de preparo -->
+        <section id="pagina-2" hidden>
             <h2>Modo de preparo</h2>
-
-            <div class="passo" aria-live="polite">
-                <span class="num" id="passo-num"></span>
-                <h3 id="passo-titulo"></h3>
-                <p id="passo-texto"></p>
-            </div>
+            <ol class="passos" id="passos"></ol>
         </section>
 
-        <!-- BARRA FIXA PARA PASSAR AS PÁGINAS (sempre visível, no fim da tela) -->
-        <nav class="paginacao" aria-label="Passar página">
-            <button class="btn sec" id="ant" type="button">← Anterior</button>
-            <div class="pos">
-                <span id="pos-texto"></span>
-                <div class="barra">
-                    <div id="barra"></div>
-                </div>
-            </div>
-            <button class="btn" id="prox" type="button">Próxima →</button>
-        </nav>
+        <!-- BOTÕES PARA PASSAR AS PÁGINAS -->
+        <div class="botoes">
+            <button class="btn sec" id="anterior" onclick="mostrarPagina(paginaAtual - 1)">← Anterior</button>
+            <button class="btn" id="proxima" onclick="mostrarPagina(paginaAtual + 1)">Próxima →</button>
+        </div>
 
         <a class="voltar" href="index.html">← Voltar para o início</a>
     </main>
 
     <footer>© 2026 ChibiKitchen</footer>
 
-    <!-- PERSONAGEM NO CANTO (clique nele!). Imagem: imgs/personagens/<id>.png -->
-    <aside class="personagem" id="personagem">
-        <div class="fala" id="fala" role="status"></div>
-        <button class="avatar" id="avatar" type="button">
-            <img id="pers-img" alt="">
-            <span id="pers-emoji" aria-hidden="true"></span>
-        </button>
-    </aside>
-
     <script src="dados.js"></script>
     <script src="receita.js"></script>
-
 </body>
 
 </html>

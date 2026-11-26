@@ -11,8 +11,8 @@
 
 <body>
 
-    <!-- fundo do anime (aparece ao passar o mouse nos pôsteres) -->
-    <div class="fundo-anime" id="fundo-anime" aria-hidden="true"></div>
+    <!-- imagem de fundo que aparece quando passa o mouse num pôster -->
+    <div class="fundo-anime" id="fundo-anime"></div>
 
     <!-- TOPO -->
     <header class="topo">
@@ -20,14 +20,12 @@
             <img src="imgs/logo.png" alt="Logo ChibiKitchen">
             <span>Chibi<b>Kitchen</b></span>
         </a>
-        <nav class="menu-topo">
-            <a class="btn-cadastro" href="cadastro.html">Cadastre-se</a>
-        </nav>
+        <a class="btn-cadastro" href="cadastro.html">Cadastre-se</a>
     </header>
 
     <!-- APRESENTAÇÃO -->
     <section class="hero">
-        <div class="hero-texto">
+        <div>
             <h1>Anime na sua <span>cozinha</span></h1>
             <p>Do episódio direto para o seu prato, sem precisar de poderes especiais ou técnicas de chef
                 profissional. Receitas práticas e testadas para matar a fome que dá na tela.</p>
@@ -41,64 +39,56 @@
 
         <div class="grade">
 
-            <!-- Pôster: imagem do cartão (src="..." da <img>).
-             Fundo ao passar o mouse: outra imagem, indicada em data-fundo="..." no <a>.
-             Coloque os fundos em imgs/fundos/ (naruto.jpg, sanji.jpg, senku.jpg, vegeta.jpg). -->
             <div class="item">
-                <a class="poster" href="receita.html?id=naruto" data-fundo="imgs/fundos/naruto.jpg"
-                    style="--cor:#FF7B00">
+                <a class="poster" href="receita.html?id=naruto" data-fundo="imgs/fundos/naruto.jpg" style="--cor: #FF7B00">
                     <img src="imgs/Naruto.jpg" alt="Ramen do Naruto">
                     <div class="texto">
                         <h3>Ramen do Naruto</h3>
                         <small>Naruto · 2h30</small>
                     </div>
                 </a>
-                <img class="logo-anime" src="imgs/logos/naruto.png" data-nome="Naruto" alt="Logo de Naruto">
+                <img class="logo-anime" src="imgs/logos/naruto.png" alt="Logo de Naruto" onerror="this.style.display='none'">
             </div>
 
             <div class="item">
-                <a class="poster" href="receita.html?id=sanji" data-fundo="imgs/fundos/sanji.jpg" style="--cor:#FFB703">
+                <a class="poster" href="receita.html?id=sanji" data-fundo="imgs/fundos/sanji.jpg" style="--cor: #FFB703">
                     <img src="imgs/Sanji.jpg" alt="Arroz Frito do Sanji">
                     <div class="texto">
                         <h3>Arroz Frito do Sanji</h3>
                         <small>One Piece · 25 min</small>
                     </div>
                 </a>
-                <img class="logo-anime" src="imgs/logos/one-piece.png" data-nome="One Piece" alt="Logo de One Piece">
+                <img class="logo-anime" src="imgs/logos/one-piece.png" alt="Logo de One Piece" onerror="this.style.display='none'">
             </div>
 
             <div class="item">
-                <a class="poster" href="receita.html?id=senku" data-fundo="imgs/fundos/senku.jpg" style="--cor:#2EC4B6">
+                <a class="poster" href="receita.html?id=senku" data-fundo="imgs/fundos/senku.jpg" style="--cor: #2EC4B6">
                     <img src="imgs/Doutor.jpg" alt="Cola do Senku">
                     <div class="texto">
                         <h3>Cola do Senku</h3>
                         <small>Dr. Stone · 30 min</small>
                     </div>
                 </a>
-                <img class="logo-anime" src="imgs/logos/dr-stone.png" data-nome="Dr. Stone" alt="Logo de Dr. Stone">
+                <img class="logo-anime" src="imgs/logos/dr-stone.png" alt="Logo de Dr. Stone" onerror="this.style.display='none'">
             </div>
 
             <div class="item">
-                <a class="poster" href="receita.html?id=vegeta" data-fundo="imgs/fundos/vegeta.jpg"
-                    style="--cor:#00B4D8">
+                <a class="poster" href="receita.html?id=vegeta" data-fundo="imgs/fundos/vegeta.jpg" style="--cor: #00B4D8">
                     <img src="imgs/Vegeta.jpg" alt="Takoyaki do Vegeta">
                     <div class="texto">
                         <h3>Takoyaki do Vegeta</h3>
                         <small>Dragon Ball Super · 40 min</small>
                     </div>
                 </a>
-                <img class="logo-anime" src="imgs/logos/dragon-ball-super.png" data-nome="Dragon Ball Super"
-                    alt="Logo de Dragon Ball Super">
+                <img class="logo-anime" src="imgs/logos/dragon-ball-super.png" alt="Logo de Dragon Ball Super" onerror="this.style.display='none'">
             </div>
 
         </div>
     </main>
 
-    <!-- RODAPÉ -->
     <footer>© 2026 ChibiKitchen</footer>
 
     <script src="index.js"></script>
-
 </body>
 
 </html>
